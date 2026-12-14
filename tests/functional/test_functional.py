@@ -168,10 +168,29 @@ class FunctionalTests(testtools.TestCase):
     def test_hardcoded_passwords(self):
         """Test for hard-coded passwords."""
         expect = {
-            "SEVERITY": {"UNDEFINED": 0, "LOW": 16, "MEDIUM": 0, "HIGH": 0},
-            "CONFIDENCE": {"UNDEFINED": 0, "LOW": 0, "MEDIUM": 16, "HIGH": 0},
+            "SEVERITY": {"UNDEFINED": 0, "LOW": 19, "MEDIUM": 0, "HIGH": 0},
+            "CONFIDENCE": {"UNDEFINED": 0, "LOW": 0, "MEDIUM": 19, "HIGH": 0},
         }
         self.check_example("hardcoded-passwords.py", expect)
+
+    def test_hardcoded_password_default_arg_kinds(self):
+        """Test B107 on positional-only and keyword-only defaults."""
+        self.run_example("hardcoded-passwords.py")
+        found = [
+            (issue.lineno, issue.text)
+            for issue in self.b_mgr.get_issue_list()
+            if issue.test_id == "B107"
+        ]
+        self.assertEqual(
+            [
+                (8, "Possible hardcoded password: 'Admin'"),
+                (38, "Possible hardcoded password: 'blerg'"),
+                (109, "Possible hardcoded password: 'kwonly_secret'"),
+                (114, "Possible hardcoded password: 'posonly_secret'"),
+                (119, "Possible hardcoded password: 'mixed_secret'"),
+            ],
+            sorted(found),
+        )
 
     def test_hardcoded_tmp(self):
         """Test for hard-coded /tmp, /var/tmp, /dev/shm."""
